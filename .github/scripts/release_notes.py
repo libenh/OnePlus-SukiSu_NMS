@@ -197,8 +197,10 @@ def file_rows(lang):
         what = (t["spoof"] + (t["one"] if both else "")) if "spoofed" in a else t["mgr"]
         rows.append("| [%s](%s/%s) | %s |" % (a, DL, a, what))
     if not apks:
-        v = (zips() or [{"ver": "?"}])[0]["ver"]
-        rows.append("| " + t["nomgr"] % (v, ROOT, E("RN_MGR_RELEASES")) + " |")
+        if lang == "zh":
+            rows.append("| KOWSU 管理器 | 未随内核包附带，请单独安装官方 KOWSU Manager（包名：com.kowx712.supermanager）；内核仍会校验签名。 |")
+        else:
+            rows.append("| KOWSU Manager | Not bundled. Install the official KOWSU Manager separately (package: com.kowx712.supermanager); the kernel still verifies its signature. |")
     ma = E("MOD_ASSET")
     if ma:
         url = "%s/%s" % (DL, ma) if on(E("MOD_MIRRORED")) else E("MOD_URL")
