@@ -1127,6 +1127,15 @@ runs:
           exit 1
         fi
         KSU_KDIR="$KERNEL_PLATFORM_FOLDER/KernelSU/kernel"
+
+        # KPM must come from the SukiSU tree itself. Do not silently build a
+        # KSU-only kernel when an upstream ref no longer exposes the KPM option.
+        KSU_KCONFIG="$KSU_KDIR/Kconfig"
+        [ -f "$KSU_KCONFIG" ] || { echo "::error::SukiSU kernel/Kconfig is missing; cannot verify KPM support"; exit 1; }
+        grep -qE '^config[[:space:]]+KPM$' "$KSU_KCONFIG" \
+          || { echo "::error::Selected SukiSU ref has no CONFIG_KPM Kconfig entry; refusing a misleading KPM build"; exit 1; }
+        grep -A8 -E '^config[[:space:]]+KPM$' "$KSU_KCONFIG" | grep -qE 'depends on .*KSU.*64BIT|depends on .*64BIT.*KSU' \
+          || { echo "::error::CONFIG_KPM dependency declaration changed; review upstream Kconfig before building"; exit 1; }
         if [ "${SUSFS_ON:-false}" = true ]; then
           echo "SUSFS build: configs/apply_susfs_patches.sh owns the KernelSU include paths and externs"
         elif [ -d "$KSU_KDIR/include" ]; then
@@ -1223,6 +1232,7 @@ runs:
         } >> "$DEFCONFIG"
 
         echo "SUKISU" >> "${ARTIFACTS_FOLDER}/${OP_MODEL}_${OP_OS_VERSION}.txt"
+        echo "KPM=y" >> "${ARTIFACTS_FOLDER}/${OP_MODEL}_${OP_OS_VERSION}.txt"
 
         echo "✅ SukiSU added (commit: ${KSU_COMMIT_SHA:0:8})"
         echo "::endgroup::"
@@ -2620,12 +2630,20 @@ runs:
             || { echo "::error::${sym} must remain enabled for the Android app sandbox"; exit 1; }
         done
 
-        REQUIRED_SYMS="CONFIG_KSU CONFIG_KPM CONFIG_KALLSYMS CONFIG_KALLSYMS_ALL ${EXTRA_REQUIRED_SYMS:-}"
-        for sym in $REQUIRED_SYMS; do
-          grep -q "^${sym}=y" "$OUT/.config" \
-            || { echo "::error::${sym} was dropped by olddefconfig (not defined by the KSU source?)"; exit 1; }
+        # SukiSU KPM requires a 64-bit kernel; KSU itself requires KPROBES
+        # and EXT4_FS. Check prerequisites explicitly so olddefconfig cannot
+        # silently turn KSU/KPM off and leave a misleadingly successful build.
+        for sym in CONFIG_64BIT CONFIG_KPROBES CONFIG_EXT4_FS; do
+          grep -qx "${sym}=y" "$OUT/.config" \
+            || { echo "::error::${sym}=y is required by this SukiSU/KPM build"; exit 1; }
         done
 
+        REQUIRED_SYMS="CONFIG_KSU CONFIG_KPM CONFIG_KALLSYMS CONFIG_KALLSYMS_ALL ${EXTRA_REQUIRED_SYMS:-}"
+        for sym in $REQUIRED_SYMS; do
+          grep -qx "${sym}=y" "$OUT/.config" \
+            || { echo "::error::${sym}=y is required but missing after olddefconfig; refusing to package a kernel without the requested KPM support"; exit 1; }
+        done
+        echo "✅ KPM config verified: CONFIG_KPM=y, CONFIG_KALLSYMS=y, CONFIG_KALLSYMS_ALL=y"
         case "${KERNEL_VER}" in
           6.12|6.6|6.1|5.15|5.10)
             if [ "${{ inputs.enable_bore }}" = "true" ]; then
