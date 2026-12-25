@@ -14,5 +14,3 @@ Actions → Build and Release OnePlus Kernels → Run workflow. Root option:
 A 6.12.69 target also builds the 6.12.81 and 6.12.92 kernels for the same firmware; untick `same_firmware_kernels` to build it alone.
 
 `susfs_ref` picks the [susfs4ksu](https://gitlab.com/simonpunk/susfs4ksu) ref: `pinned` (default) builds the commits in [`.github/pins.json`](../.github/pins.json), which also pins the root manager, `auto` follows each device's gki branch, a 40-char SHA picks one commit, `off` builds without SUSFS. SUSFS v2.1.0 to v2.4.0 are accepted. A newer one fails the build instead of producing a half-patched kernel; the pins move only once the weekly canary builds upstream green.
-
-This build keeps the SukiSU Nova kernel core and its KPM implementation. The build step changes only the manager identity to the official KOWSU package and signing certificate; signature verification remains enabled. The KOWSU Manager APK is not bundled and must be installed separately. KOWSU-only optional spoofing commands are not part of this compatibility patch.
