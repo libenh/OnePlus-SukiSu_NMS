@@ -22,14 +22,14 @@ Based on [WildKernels/OnePlus_KernelSU_SUSFS](https://github.com/WildKernels/One
 
 | ⬇️ Download | 📲 Install |
 |---|---|
-| [Download the latest release](https://github.com/Bouteillepleine/OnePlus-SukiSu_NMS/releases/latest)<br>Your device's kernel ZIP; install KOWSU Manager separately | 1. Flash the kernel ZIP with [Kernel Flasher](https://github.com/fatalcoder524/KernelFlasher/releases)<br>2. Install the official KOWSU Manager separately<br>3. Reboot<br>Details: [Installation](#installation) |
+| [Download the latest release](https://github.com/Bouteillepleine/OnePlus-SukiSu_NMS/releases/latest)<br>Your device's kernel ZIP and the manager APK | 1. Flash the kernel ZIP with [Kernel Flasher](https://github.com/fatalcoder524/KernelFlasher/releases)<br>2. Install the manager APK<br>3. Reboot<br>Details: [Installation](#installation) |
 
 ## What's in a release
 
 | | File | Notes |
 |---|---|---|
 | Kernel | `AK3_<device>_….zip` | One per build. Flash it with Kernel Flasher |
-| Manager | KOWSU Manager (installed separately) | Package `com.kowx712.supermanager`; kernel verifies its signing certificate |
+| Manager | `SukiSU_<build>_normal.apk` | Use this one: a manager from another build won't talk to this kernel |
 | NoMount Suite (optional) | `00_NoMount-Module-vX.Y.Z.zip` | First in Assets. See [NoMount Suite](#nomount-suite-optional) |
 
 **[Download the latest release](https://github.com/Bouteillepleine/OnePlus-SukiSu_NMS/releases/latest)**
@@ -104,9 +104,9 @@ Each release's `00_DOWNLOADS.md` lists every ZIP with its SHA256.
 
 You need an unlocked bootloader, a backup of your stock `boot.img`, and [Kernel Flasher](https://github.com/fatalcoder524/KernelFlasher/releases).
 
-1. From the [latest release](https://github.com/Bouteillepleine/OnePlus-SukiSu_NMS/releases/latest), download the kernel ZIP matching your device and kernel base. Install the official KOWSU Manager separately.
+1. From the [latest release](https://github.com/Bouteillepleine/OnePlus-SukiSu_NMS/releases/latest), download your kernel ZIP and `SukiSU_<build>_normal.apk`.
 2. Flash the kernel ZIP with Kernel Flasher.
-3. Open KOWSU Manager. This kernel recognizes the official package `com.kowx712.supermanager` and verifies its signing certificate.
+3. Install `SukiSU_<build>_normal.apk`. Use the attached APK: a manager from another build won't talk to this kernel. When the release also has a `_spoofed.apk`, that one runs under a random package name, so a package scan finds no known root manager.
 4. Reboot.
 
 SukiSU Nova mounts modules only through a metamodule. Without one, root works, but the files modules place under `system/` aren't mounted. Install one metamodule: [NoMount Suite](#nomount-suite-optional) or another of your choice.
