@@ -1219,7 +1219,7 @@ runs:
 
         {
           printf '%s\n' 'CONFIG_KSU=y'
-          printf '%s\n' 'CONFIG_KPM=n'
+          printf '%s\n' 'CONFIG_KPM=y'
         } >> "$DEFCONFIG"
 
         echo "SUKISU" >> "${ARTIFACTS_FOLDER}/${OP_MODEL}_${OP_OS_VERSION}.txt"
@@ -2620,7 +2620,7 @@ runs:
             || { echo "::error::${sym} must remain enabled for the Android app sandbox"; exit 1; }
         done
 
-        REQUIRED_SYMS="CONFIG_KSU ${EXTRA_REQUIRED_SYMS:-}"
+        REQUIRED_SYMS="CONFIG_KSU CONFIG_KPM CONFIG_KALLSYMS CONFIG_KALLSYMS_ALL ${EXTRA_REQUIRED_SYMS:-}"
         for sym in $REQUIRED_SYMS; do
           grep -q "^${sym}=y" "$OUT/.config" \
             || { echo "::error::${sym} was dropped by olddefconfig (not defined by the KSU source?)"; exit 1; }
