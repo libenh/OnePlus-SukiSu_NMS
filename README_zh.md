@@ -13,7 +13,7 @@
 
 | ⬇️ 下载 | 📲 安装 |
 |---|---|
-| [下载最新 Release](https://github.com/Bouteillepleine/OnePlus-SukiSu_NMS/releases/latest)<br>你机型的内核 ZIP；KOWSU 管理器需单独安装 | 1. 用 [Kernel Flasher](https://github.com/fatalcoder524/KernelFlasher/releases) 刷入内核 ZIP<br>2. 安装管理器 APK<br>3. 重启<br>详见：[安装](#安装) |
+| [下载最新 Release](https://github.com/Bouteillepleine/OnePlus-SukiSu_NMS/releases/latest)<br>你机型的内核 ZIP；KOWSU 管理器需单独安装 | 1. 用 [Kernel Flasher](https://github.com/fatalcoder524/KernelFlasher/releases) 刷入内核 ZIP<br>2. 单独安装官方 KOWSU Manager<br>3. 重启<br>详见：[安装](#安装) |
 
 ## Release 内容
 
