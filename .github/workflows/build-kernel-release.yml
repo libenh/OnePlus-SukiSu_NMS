@@ -1007,7 +1007,7 @@ jobs:
       REPO_NAME: ${{ github.event.repository.name }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       NOMOUNT_VERSION: ${{ needs.set-op-model.outputs.nomount_version }}
-      RELEASE_NAME: 'SukiSU Nova · NMS ${{ needs.set-op-model.outputs.nomount_version }}'
+      RELEASE_NAME: 'SukiSU Nova + KOWSU Manager · NMS ${{ needs.set-op-model.outputs.nomount_version }}'
     steps:
       - name: 📥 Checkout code
         uses: actions/checkout@v6
@@ -1139,6 +1139,7 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: 📥 Fetch the SukiSU manager APKs
+        if: false # KOWSU Manager is installed separately; do not attach a SukiSU-signed APK
         shell: bash
         env:
           UPSTREAM: SukiSU-Nova/SukiSU-Nova
@@ -1254,7 +1255,7 @@ jobs:
       - name: 📝 Generate Device List and Final Release Notes
         id: generate-notes
         env:
-          RN_ROOT_NAME: SukiSU Nova
+          RN_ROOT_NAME: SukiSU Nova + KOWSU Manager
           RN_MGR_RELEASES: https://github.com/SukiSU-Nova/SukiSU-Nova/releases
           RN_KSU_REF: ${{ fromJSON(needs.set-op-model.outputs.ksu_options_normalized)[0].hash }}
           RN_KSU_RESOLVED_HASH: ${{ needs.set-op-model.outputs.ksu_resolved_hash }}
@@ -1320,7 +1321,7 @@ jobs:
 
       - name: 🧰 List the other release files
         env:
-          RN_ROOT_NAME: SukiSU Nova
+          RN_ROOT_NAME: SukiSU Nova + KOWSU Manager
           RN_MGR_RELEASES: https://github.com/SukiSU-Nova/SukiSU-Nova/releases
         run: python3 .github/scripts/release_notes.py --other-files release_notes.md
 
