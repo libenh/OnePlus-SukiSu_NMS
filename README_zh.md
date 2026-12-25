@@ -13,14 +13,14 @@
 
 | ⬇️ 下载 | 📲 安装 |
 |---|---|
-| [下载最新 Release](https://github.com/Bouteillepleine/OnePlus-SukiSu_NMS/releases/latest)<br>你机型的内核 ZIP；KOWSU 管理器需单独安装 | 1. 用 [Kernel Flasher](https://github.com/fatalcoder524/KernelFlasher/releases) 刷入内核 ZIP<br>2. 单独安装官方 KOWSU Manager<br>3. 重启<br>详见：[安装](#安装) |
+| [下载最新 Release](https://github.com/Bouteillepleine/OnePlus-SukiSu_NMS/releases/latest)<br>你机型的内核 ZIP 与管理器 APK | 1. 用 [Kernel Flasher](https://github.com/fatalcoder524/KernelFlasher/releases) 刷入内核 ZIP<br>2. 安装管理器 APK<br>3. 重启<br>详见：[安装](#安装) |
 
 ## Release 内容
 
 | | 文件 | 说明 |
 |---|---|---|
 | 内核 | `AK3_<机型>_….zip` | 每个构建一个，用 Kernel Flasher 刷入 |
-| 管理器 | KOWSU Manager（单独安装） | 包名 `com.kowx712.supermanager`；内核会校验签名 |
+| 管理器 | `SukiSU_<build>_normal.apk` | 请使用此版本：其他构建的管理器无法与本内核通信 |
 | NoMount Suite（可选） | `00_NoMount-Module-vX.Y.Z.zip` | 位于 Assets 列表顶部，见下文「NoMount Suite（可选）」一节 |
 
 **[下载最新 Release](https://github.com/Bouteillepleine/OnePlus-SukiSu_NMS/releases/latest)**
@@ -70,9 +70,9 @@ KMI 检查：每次构建都会将导出符号的 CRC 与原厂内核的 GKI ABI
 
 前提：已解锁 Bootloader、已备份原厂 `boot.img`、已安装 [Kernel Flasher](https://github.com/fatalcoder524/KernelFlasher/releases)。
 
-1. 从 [最新 Release](https://github.com/Bouteillepleine/OnePlus-SukiSu_NMS/releases/latest) 下载与你的**机型与内核版本（`uname -r`）完全对应**的内核 ZIP。官方 KOWSU Manager 需单独安装。
-2. 用 **Kernel Flasher** 刷入内核 ZIP。
-3. 打开 KOWSU Manager。本内核识别官方包名 `com.kowx712.supermanager`，并继续校验管理器签名。
+1. 从 [最新 Release](https://github.com/Bouteillepleine/OnePlus-SukiSu_NMS/releases/latest) 下载与你的**机型与内核版本（`uname -r`）完全对应**的内核 ZIP，以及 `SukiSU_<build>_normal.apk`。
+2. 用 **Kernel Flasher**（或 SukiSU 管理器）刷入内核 ZIP。
+3. 安装 Release 中附带的 SukiSU 管理器 APK（普通版；若 Release 附带 spoofed 版，也可改用它）。请使用附带的版本：管理器与内核驱动必须来自同一构建，否则无法通信。
 4. 重启。
 
 SukiSU Nova 只通过元模块（metamodule）挂载模块。未安装元模块时 root 照常可用，但模块放在 `system/` 下的文件不会被挂载。请安装一个元模块：NoMount Suite 或其他任意一个。
@@ -82,8 +82,8 @@ SukiSU Nova 只通过元模块（metamodule）挂载模块。未安装元模块�
 NoMount Suite 是一个元模块。其他元模块会把模块文件挂载到系统分区上，应用可以发现这些挂载；NoMount 不做任何挂载，由内核按文件、按应用直接提供模块文件。规则、按应用隐藏与健康检查都在管理器内的 WebUI 中。
 
 1. 从 [最新 Release](https://github.com/Bouteillepleine/OnePlus-SukiSu_NMS/releases/latest) 下载 `00_NoMount-Module-vX.Y.Z.zip`。
-2. KOWSU Manager → **模块 → 从本地安装** → 选择该 ZIP。如已安装其他元模块，请先删除并重启：同一时间只能启用一个。
-3. 重启后打开 KOWSU Manager → NoMount Suite，WebUI 应显示 **Active**。
+2. SukiSU 管理器 → **模块 → 从本地安装** → 选择该 ZIP。如已安装其他元模块，请先删除并重启：同一时间只能启用一个。
+3. 重启后打开 SukiSU 管理器 → NoMount Suite，WebUI 应显示 **Active**。
 
 连续三次启动未完成时，NoMount 会自动停用，第四次启动将不再加载它。
 
