@@ -1200,7 +1200,7 @@ runs:
         # the build log in "Collect Build Stats" instead.
 
         if [ -f "$KERNEL_PLATFORM_FOLDER/KernelSU/kernel/Kbuild" ]; then
-          sed -i 's#^KSU_VERSION_FULL :=.*#KSU_VERSION_FULL := v$(VERSION_TAG)-⚡Nova⚡@SukiSU#' "$KERNEL_PLATFORM_FOLDER/KernelSU/kernel/Kbuild" || true
+          sed -i 's#^KSU_VERSION_FULL :=.*#KSU_VERSION_FULL := v$(VERSION_TAG)-⚡Nova⚡@SukiSU+KOWSU#' "$KERNEL_PLATFORM_FOLDER/KernelSU/kernel/Kbuild" || true
         fi
 
         # Kbuild counts the Gitea's $(REPO_BRANCH) at compile time, so a push mid-run split
@@ -1242,6 +1242,32 @@ runs:
         echo "✅ SukiSU added (commit: ${KSU_COMMIT_SHA:0:8})"
         echo "::endgroup::"
 
+    - name: Configure KOWSU Manager identity
+      shell: bash
+      run: |
+        set -euo pipefail
+        KBUILD="$KSU_FOLDER/kernel/Kbuild"
+        [ -f "$KBUILD" ] || { echo "::error::KernelSU Kbuild not found: $KBUILD"; exit 1; }
+        python3 - "$KBUILD" <<'PY'
+        from pathlib import Path
+        import re
+        import sys
+
+        path = Path(sys.argv[1])
+        text = path.read_text()
+        rules = [
+            (r"(?m)^KSU_PACKAGE_NAME \?= com\.sukisu\.nova(?:\.pr)?$", "KSU_PACKAGE_NAME ?= com.kowx712.supermanager", 2),
+            (r"(?m)^KSU_EXPECTED_SIZE \?= 0x35c$", "KSU_EXPECTED_SIZE ?= 0x375", 1),
+            (r"(?m)^KSU_EXPECTED_HASH \?= 947ae944f3de4ed4c21a7e4f7953ecf351bfa2b36239da37a34111ad29993eef$", "KSU_EXPECTED_HASH ?= 484fcba6e6c43b1fb09700633bf2fb4758f13cb0b2f4457b80d075084b26c588", 1),
+            (r"(?m)^VERSION_OFFSET\s*:=\s*996$", "VERSION_OFFSET  := 0", 1),
+        ]
+        for pattern, replacement, expected in rules:
+            text, count = re.subn(pattern, replacement, text)
+            if count != expected:
+                raise SystemExit(f"expected {expected} Kbuild replacement(s), got {count}: {pattern}")
+        path.write_text(text)
+        print("KOWSU manager identity configured: com.kowx712.supermanager; signature verification retained")
+        PY
     - name: Apply NoMount (hookless) Patch
       if: ${{ env.OP_NMS == 'true' }}
       shell: bash
