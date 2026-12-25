@@ -1134,7 +1134,12 @@ runs:
         [ -f "$KSU_KCONFIG" ] || { echo "::error::SukiSU kernel/Kconfig is missing; cannot verify KPM support"; exit 1; }
         grep -qE '^config[[:space:]]+KPM$' "$KSU_KCONFIG" \
           || { echo "::error::Selected SukiSU ref has no CONFIG_KPM Kconfig entry; refusing a misleading KPM build"; exit 1; }
-        grep -A8 -E '^config[[:space:]]+KPM$' "$KSU_KCONFIG" | grep -qE 'depends on .*KSU.*64BIT|depends on .*64BIT.*KSU' \
+        awk '
+          /^config[[:space:]]+KPM$/ { in_kpm=1; next }
+          in_kpm && /^config[[:space:]]/ { exit }
+          in_kpm && /depends on/ && /KSU/ && /64BIT/ { found=1 }
+          END { exit !found }
+        ' "$KSU_KCONFIG" \
           || { echo "::error::CONFIG_KPM dependency declaration changed; review upstream Kconfig before building"; exit 1; }
         if [ "${SUSFS_ON:-false}" = true ]; then
           echo "SUSFS build: configs/apply_susfs_patches.sh owns the KernelSU include paths and externs"
