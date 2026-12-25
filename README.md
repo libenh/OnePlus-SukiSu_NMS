@@ -22,7 +22,7 @@ Based on [WildKernels/OnePlus_KernelSU_SUSFS](https://github.com/WildKernels/One
 
 | ⬇️ Download | 📲 Install |
 |---|---|
-| [Download the latest release](https://github.com/Bouteillepleine/OnePlus-SukiSu_NMS/releases/latest)<br>Your device's kernel ZIP; install KOWSU Manager separately | 1. Flash the kernel ZIP with [Kernel Flasher](https://github.com/fatalcoder524/KernelFlasher/releases)<br>2. Install the manager APK<br>3. Reboot<br>Details: [Installation](#installation) |
+| [Download the latest release](https://github.com/Bouteillepleine/OnePlus-SukiSu_NMS/releases/latest)<br>Your device's kernel ZIP; install KOWSU Manager separately | 1. Flash the kernel ZIP with [Kernel Flasher](https://github.com/fatalcoder524/KernelFlasher/releases)<br>2. Install the official KOWSU Manager separately<br>3. Reboot<br>Details: [Installation](#installation) |
 
 ## What's in a release
 
