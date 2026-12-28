@@ -1,0 +1,90 @@
+--- a/fs/nomount.c
++++ b/fs/nomount.c
+@@ -1,4 +1,8 @@
+ #include <linux/init.h>
++#include <linux/capability.h>
++#include <linux/kobject.h>
++#include <linux/mutex.h>
++#include <linux/sysfs.h>
+ #include <linux/namei.h>
+ #include <linux/slab.h>
+ #include <linux/vmalloc.h>
+@@ -8872,8 +8876,37 @@
+     }
+ }
+ 
++/* Keep boot credentials but reserve neither slab caches nor the Netlink
++ * protocol until the companion requests them. Active filesystem objects
++ * can outlive the caller, so switching providers requires a reboot. */
++static DEFINE_MUTEX(nm_start_lock);
++static int nm_start_once(void);
++
++static ssize_t nomount_start_store(struct kobject *kobj,
++                                   struct kobj_attribute *attr,
++                                   const char *buf, size_t count)
++{
++    int ret = 0;
++
++    if (!uid_eq(current_euid(), GLOBAL_ROOT_UID) || !capable(CAP_SYS_ADMIN))
++        return -EPERM;
++    if (!sysfs_streq(buf, "1"))
++        return -EINVAL;
++
++    mutex_lock(&nm_start_lock);
++    if (!nm_nl_sk)
++        ret = nm_start_once();
++    mutex_unlock(&nm_start_lock);
++    if (ret)
++        return ret;
++    return count;
++}
++
++static struct kobj_attribute nm_start_attr = __ATTR_WO(nomount_start);
++
+ static int __init nomount_init(void)
+ {
++    int ret;
+     struct cred *cred = prepare_creds();
+     if (!cred) { return -ENOMEM; }
+     cred->uid = cred->euid = cred->suid = cred->fsuid = GLOBAL_ROOT_UID;
+@@ -8883,6 +8916,16 @@
+     nm_root_cred = cred;
+ 
+     hash_init(nomount_rules_ht);
++    ret = sysfs_create_file(kernel_kobj, &nm_start_attr.attr);
++    if (ret) {
++        put_cred(nm_root_cred);
++        nm_root_cred = NULL;
++    }
++    return ret;
++}
++
++static int nm_start_once(void)
++{
+     nm_dir_cachep = kmem_cache_create("vfs_dnode", sizeof(struct nomount_dir_node), 0, SLAB_HWCACHE_ALIGN, NULL);
+     nm_inode_cachep = kmem_cache_create("vfs_ninfo", sizeof(struct nm_inode_info), 0, SLAB_HWCACHE_ALIGN, NULL);
+     nm_iop_cachep = kmem_cache_create("vfs_iops", sizeof(struct nm_iop), 0, SLAB_HWCACHE_ALIGN, NULL);
+@@ -8894,7 +8937,10 @@
+         if (nm_inode_cachep) kmem_cache_destroy(nm_inode_cachep);
+         if (nm_iop_cachep) kmem_cache_destroy(nm_iop_cachep);
+         if (nm_fop_cachep) kmem_cache_destroy(nm_fop_cachep);
+-        put_cred(nm_root_cred);
++        nm_dir_cachep = NULL;
++        nm_inode_cachep = NULL;
++        nm_iop_cachep = NULL;
++        nm_fop_cachep = NULL;
+         return -ENOMEM;
+     }
+ 
+@@ -8908,7 +8954,10 @@
+         kmem_cache_destroy(nm_inode_cachep);
+         kmem_cache_destroy(nm_iop_cachep);
+         kmem_cache_destroy(nm_fop_cachep);
+-        put_cred(nm_root_cred);
++        nm_dir_cachep = NULL;
++        nm_inode_cachep = NULL;
++        nm_iop_cachep = NULL;
++        nm_fop_cachep = NULL;
+         return -ENOMEM;
+     }
+ 

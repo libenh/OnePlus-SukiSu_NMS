@@ -1381,6 +1381,15 @@ runs:
         fi
         echo "::endgroup::"
 
+    - name: Defer built-in NoMount startup until the companion is enabled
+      if: ${{ env.OP_NMS == 'true' && env.OP_MODEL == 'OP-SNAPDRAGON-6.12.69' }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        cd "$COMMON_KERNEL_FOLDER"
+        patch -p1 -F0 --forward --no-backup-if-mismatch < "$GITHUB_WORKSPACE/patches/common/nomount_deferred_start.patch"
+        echo 'NM_DEFERRED_START=true' >> "$GITHUB_ENV"
+
     - name: Add BBG
       if: ${{ env.OP_BBG == 'true' }}
       shell: bash
@@ -2780,6 +2789,10 @@ runs:
           exit 1
         fi
         
+        if [[ "${NM_DEFERRED_START:-false}" == true ]] && ! grep -aFq 'nomount_start' "$IMG"; then
+          echo "::error::Missing deferred NoMount interface in kernel Image"
+          exit 1
+        fi
         IMG_SIZE=$(stat -c%s "$IMG")
         
         echo "============================================"
